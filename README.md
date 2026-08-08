@@ -4,19 +4,37 @@
 
 I'm a cybersecurity professional with 3+ years of experience, focused on Web3 and blockchain security for the past two years. I specialize in auditing smart contracts and assessing the security of blockchain products.
 
-I audit Solidity and Rust contracts across both EVM and non-EVM chains, with deep focus on **Ethereum** and **Solana**. Beyond smart contracts, I assess Web2 threats affecting blockchain systems, wallet extensions, backend infrastructure, and hybrid Web2/Web3 solutions.
+I audit Solidity and Rust contracts across both EVM and non-EVM chains, with deep focus on **Ethereum** and **Solana**. Beyond smart contracts, I assess Web2 threats affecting blockchain systems, wallet extensions, backend infrastructure, and hybrid Web2/Web3 solutions — including **protocol-level review of L1 node clients, VM built-ins, and consensus code**.
 
 Currently working as a **Smart Contract Auditor at [BlockApex](https://blockapex.io)**.
 
 ### At a glance
 
 - **20+ protocols audited** across Solidity/EVM, Rust/Solana, Rust/NEAR, Substrate, and Go-based L1s
+- **4 accepted security advisories in Klever (klever-go) blockchain core** — 1 Critical, 3 High — [fixed in v1.7.20](https://github.com/klever-io/klever-go/releases/tag/v1.7.20)
 - **Hackathon winner** — REDACTED 2025 (Web2 security issues in Web3)
 - **Public contest** — 13th place on ColorPool (Cantina): 1 High, 3 Medium
 - **30+ responsible disclosures** to companies including Apple (BeatsByDre), Steam, eBay, DJI, OnePlus, Opera, VMware, and Unity
 
 **For private audits and Penetration testing:**
 [Twitter @0xabdullahx0](https://x.com/0xabdullahx0) · [LinkedIn](https://www.linkedin.com/in/mabdullah97/) · [Book a Call](https://calendly.com/mabdullah22)
+
+---
+
+## Blockchain Core & VM Disclosures
+
+> Vulnerabilities found in L1 node client internals — VM built-in functions, native KApps, consensus, and indexing. All reported through coordinated disclosure, accepted by the vendor, and patched.
+
+### Klever (`klever-go`) — Go L1 · July 2026
+
+Four issues in the Klever node client, all **fixed in [v1.7.20](https://github.com/klever-io/klever-go/releases/tag/v1.7.20)** (affected: `<= v1.7.19`). Each was submitted with an executable Go PoC test proving harm, plus a fix recommendation.
+
+| Advisory | Severity | Component | Issue & Impact |
+|----------|----------|-----------|----------------|
+| [GHSA-97cv-x867-6xhm](https://github.com/klever-io/klever-go/security/advisories/GHSA-97cv-x867-6xhm) | **Critical** | VM built-in (`kleverUpdateAccountPermission.go`) | Authorization performed against the attacker-controlled `RecipientAddr` instead of the authenticated `CallerAddr`. A permissionlessly deployed contract could rewrite the permission set of **any account with configured permissions** (every multisig/advanced-permission account) — no keys or victim signatures required — resulting in full account takeover and theft or permanent lock of all assets. |
+| [GHSA-26r5-4mm2-px5c](https://github.com/klever-io/klever-go/security/advisories/GHSA-26r5-4mm2-px5c) | **High** | Native marketplace KApp (`core/kapp/market`) | "Zombie order" theft — `Buy` lacked the `IsClaimed` guard enforced by `Claim` and `CancelOrder`, and the early seller-accept settle path never reset `EndTime`. A settled order stayed indistinguishable from a live one; subsequent bidders were debited in full, could neither claim nor cancel, and their funds were permanently lost while the attacker siphoned the prior bid. |
+| [GHSA-7c7c-373r-gfjj](https://github.com/klever-io/klever-go/security/advisories/GHSA-7c7c-373r-gfjj) | **High** | Elasticsearch indexer (`indexer/common.go`) | On-chain account names were spliced unescaped into the ES `_bulk` painless script. A single cheap `SetAccountName` transaction could break batch indexing (stale explorer data) or, via a sacrificial-op construction, achieve **arbitrary document create/overwrite/delete across every indexer index** — forging transactions, balances, blocks, and governance proposals for anyone trusting the explorer/API. Payload lives in replicated state, so it re-fires on any future re-index. |
+| [GHSA-9wh6-9hq7-9688](https://github.com/klever-io/klever-go/security/advisories/GHSA-9wh6-9hq7-9688) | **High** | Consensus / validators (`core/kapp/validators`) | Runtime validator registration accepted a 96-byte BLS public key with no curve check, no prime-order subgroup check, and no proof-of-possession (`CheckPublicKeyValid` ran only at genesis). For the cost of minimum stake, an attacker could poison every consensus round containing that validator — sustained liveness degradation, and a full chain halt where the consensus group equals the eligible set. |
 
 ---
 
@@ -53,6 +71,7 @@ Currently working as a **Smart Contract Auditor at [BlockApex](https://blockapex
 
 | Protocol | Type | Audit Report |
 |----------|------|--------------|
+| Klever Blockchain (`klever-go`) — core, VM built-ins & consensus | Go | [4 accepted advisories](#klever-klever-go--go-l1--july-2026) (1 Critical, 3 High) |
 | Axone Blockchain — AI orchestration | Go | [Audit Report](https://github.com/BlockApex/Audit-Reports/blob/master/Axone%20Blockchain%20-%20Final%20Audit%20Report.pdf) |
 | ScriptTv — L1 Blockchain | Geth (Golang) | [Audit Report](https://github.com/BlockApex/Audit-Reports/blob/master/ScripTV%20Blockchain%20Audit%20Report.pdf) |
 | Metapool | Rust, NEAR | [Audit Report](https://github.com/BlockApex/Audit-Reports/blob/master/Metapool%20NEAR%20Audit%20Report.pdf) |
@@ -99,6 +118,10 @@ Currently working as a **Smart Contract Auditor at [BlockApex](https://blockapex
 
 | Issue | Company | Status |
 |-------|---------|--------|
+| Account takeover via VM built-in permission handler | Klever | [GHSA-97cv-x867-6xhm](https://github.com/klever-io/klever-go/security/advisories/GHSA-97cv-x867-6xhm) — Fixed (Critical) |
+| Zombie-order theft in native marketplace `Buy` | Klever | [GHSA-26r5-4mm2-px5c](https://github.com/klever-io/klever-go/security/advisories/GHSA-26r5-4mm2-px5c) — Fixed (High) |
+| Elasticsearch bulk injection via on-chain account name | Klever | [GHSA-7c7c-373r-gfjj](https://github.com/klever-io/klever-go/security/advisories/GHSA-7c7c-373r-gfjj) — Fixed (High) |
+| Unvalidated BLS key at validator registration → consensus DoS | Klever | [GHSA-9wh6-9hq7-9688](https://github.com/klever-io/klever-go/security/advisories/GHSA-9wh6-9hq7-9688) — Fixed (High) |
 | S3 bucket takeover leading to KYC information | Moneytoken | [Writeup](https://medium.com/@mahitman1/i-own-your-customers-22e965761abd) |
 | Access to KYC information of a crypto exchange | Bilaxy | [Writeup](https://medium.com/@mahitman1/i-own-your-customers-22e965761abd) |
 | SQL injection in Plutus.io | Plutus | [Writeup](https://medium.com/@mahitman1/hacking-a-crypto-debit-card-service-730f287aaee7) |
