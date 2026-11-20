@@ -101,6 +101,11 @@ Four issues in the Klever node client, all **fixed in [v1.7.20](https://github.c
 |-------|------------|--------|
 | REDACTED (2025) | [Overlooked Web2 Vulnerabilities in the Web3 Realm](https://vigorous-clover-064.notion.site/Overlooked-web2-vulnerabilities-in-web3-Realm-1e5c1cbcc8e18046ba2cda9189deba0d) | 🏆 Winner — [Announcement](https://www.helius.dev/blog/redacted-hackathon-winners#guvenkaya-web2-security-issues-in-web3-5000) |
 
+## Certifications
+|Certification|Credentials|
+|-------|------------|
+|OSCP/OSCP+| https://credentials.offsec.com/profile/muhammadabdullah233831/wallet|
+
 ---
 
 ## Blog Posts
