@@ -25,6 +25,17 @@ Currently working as a **Smart Contract Auditor at [BlockApex](https://blockapex
 
 > Vulnerabilities found in L1 node client internals — VM built-in functions, native KApps, consensus, and indexing. All reported through coordinated disclosure, accepted by the vendor, and patched.
 
+---
+
+### Polkadot() - Rust L1 · July 2026
+A DOS issue pertaining to eth-rpc was reported where single unauthenticated request could exhaust the memory of the eth-rpc adapter. The issue was fixed in https://github.com/paritytech/polkadot-sdk/pull/12547
+
+|Severity|Component|Issue & Impact|
+|----------|----------|-----------|
+| High (Downgraded to Low due to Off-chain component)| eth-rpc | eth_feeHistory placed no bound on the length of rewardPercentiles, so a single unauthenticated request could exhaust the memory of the eth-rpc adapter.|
+
+---
+
 ### Klever (`klever-go`) — Go L1 · July 2026
 
 Four issues in the Klever node client, all **fixed in [v1.7.20](https://github.com/klever-io/klever-go/releases/tag/v1.7.20)** (affected: `<= v1.7.19`). Each was submitted with an executable Go PoC test proving harm, plus a fix recommendation.
